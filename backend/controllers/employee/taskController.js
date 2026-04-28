@@ -4,6 +4,10 @@ const { logActivity } = require('../../utils/activityLogger');
 
 exports.getTasks = async (req, res) => {
   try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const skip = (page - 1) * limit;
+
     const query = { tenant: req.tenantId };
 
     // If the user is an employee, only show their own tasks
@@ -11,14 +15,25 @@ exports.getTasks = async (req, res) => {
       query.employee = req.user._id;
     }
 
+    const totalCount = await Task.countDocuments(query);
     const tasks = await Task.find(query)
       .select('-checklist')
       .populate('employee', 'name email')
       .sort({ date: -1 })
+      .skip(skip)
+      .limit(limit)
       .lean();
 
-
-    res.json(tasks);
+    res.json({
+      tasks,
+      pagination: {
+        totalCount,
+        page,
+        limit,
+        totalPages: Math.ceil(totalCount / limit),
+        hasMore: page * limit < totalCount
+      }
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

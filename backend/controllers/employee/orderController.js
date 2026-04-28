@@ -7,10 +7,28 @@ const { logActivity } = require('../../utils/activityLogger');
 // @access  Private
 exports.getOrders = async (req, res) => {
   try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const skip = (page - 1) * limit;
+
+    const totalCount = await Order.countDocuments({ tenant: req.tenantId });
     const orders = await Order.find({ tenant: req.tenantId })
+      .sort({ createdAt: -1 }) // Newest first for better UX
+      .skip(skip)
+      .limit(limit)
       .populate('employee', 'name email')
       .lean();
-    res.json(orders);
+
+    res.json({
+      orders,
+      pagination: {
+        totalCount,
+        page,
+        limit,
+        totalPages: Math.ceil(totalCount / limit),
+        hasMore: page * limit < totalCount
+      }
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

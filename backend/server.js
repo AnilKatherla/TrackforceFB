@@ -123,6 +123,7 @@ employeeRouter.use('/profile', require('./routes/employee/profileRoutes'));
 employeeRouter.use('/documents', require('./routes/employee/documentRoutes'));
 employeeRouter.use('/tasks', require('./routes/employee/taskRoutes'));
 employeeRouter.use('/follow-ups', require('./routes/employee/followUpRoutes'));
+employeeRouter.use('/notifications', require('./routes/tenant/notificationRoutes'));
 employeeRouter.use('/', require('./routes/employee/employeeRoutes'));
 
 app.use('/reatchall/employee', employeeRouter);
